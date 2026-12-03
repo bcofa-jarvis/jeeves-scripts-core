@@ -17,12 +17,16 @@ export interface JiraField {
   schema?: { type: string; custom?: string };
 }
 
-/** One page of a JQL search. */
+/**
+ * One page of a JQL search (`GET /rest/api/3/search/jql`). Pagination is by
+ * token: no `total`, no `startAt`.
+ */
 export interface JiraSearchResult {
-  total: number;
-  startAt: number;
-  maxResults: number;
   issues: JiraIssue[];
+  /** Token for the next page; absent on the last page. */
+  nextPageToken?: string;
+  /** Whether this is the last page. */
+  isLast?: boolean;
 }
 
 /** A Jira issue as the search returns it. */
@@ -119,10 +123,12 @@ export const jiraGet = <T>(
 ): Promise<T> => jiraRequest<T>(conn, 'api/3', path, params ? { params } : {});
 
 /**
- * Page through a JQL search, yielding each issue.
+ * Page through a JQL search (`GET /rest/api/3/search/jql`), yielding each
+ * issue. Follows `nextPageToken` until a page is the last (`isLast`, no
+ * token, or no issues).
  *
  * @param fields - Comma-separated field list (`'*all'` for everything).
- * @param maxResults - Page size.
+ * @param maxResults - Page size (Jira may return fewer).
  */
 export async function* searchIssues(
   conn: JiraConnection,
@@ -130,22 +136,16 @@ export async function* searchIssues(
   fields = '*all',
   maxResults = 50,
 ): AsyncGenerator<JiraIssue> {
-  let startAt = 0;
-  let fetched = 0;
-  let total = Infinity;
-  while (fetched < total) {
-    const result = await jiraGet<JiraSearchResult>(conn, 'search', {
+  let nextPageToken: string | undefined;
+  for (;;) {
+    const result = await jiraGet<JiraSearchResult>(conn, 'search/jql', {
       jql,
       fields,
-      startAt: String(startAt),
       maxResults: String(maxResults),
+      ...(nextPageToken === undefined ? {} : { nextPageToken }),
     });
-    total = result.total;
-    for (const issue of result.issues) {
-      yield issue;
-      fetched++;
-    }
-    startAt += result.issues.length;
-    if (result.issues.length === 0) break;
+    yield* result.issues;
+    nextPageToken = result.nextPageToken;
+    if (result.isLast || !nextPageToken || result.issues.length === 0) return;
   }
 }

@@ -77,38 +77,56 @@ describe('jiraRequest', () => {
 });
 
 describe('searchIssues', () => {
-  it('pages until the total is reached', async () => {
+  const issue = (n: number) => ({
+    id: String(n),
+    key: `A-${String(n)}`,
+    fields: {},
+  });
+
+  it('follows nextPageToken on /search/jql until the last page', async () => {
     const pages = [
-      {
-        total: 3,
-        issues: [
-          { id: '1', key: 'A-1', fields: {} },
-          { id: '2', key: 'A-2', fields: {} },
-        ],
-      },
-      { total: 3, issues: [{ id: '3', key: 'A-3', fields: {} }] },
+      { issues: [issue(1), issue(2)], nextPageToken: 't1', isLast: false },
+      { issues: [issue(3)], isLast: true },
     ];
     const fake = fakeFetch(() => ({ body: pages.shift() }));
     const keys: string[] = [];
-    for await (const issue of searchIssues(
-      connect(fake),
-      'project = A',
-      '*all',
-      2,
-    ))
-      keys.push(issue.key);
+    for await (const i of searchIssues(connect(fake), 'project = A', '*all', 2))
+      keys.push(i.key);
     expect(keys).toEqual(['A-1', 'A-2', 'A-3']);
-    expect(fake.calls.map((c) => c.url.searchParams.get('startAt'))).toEqual([
-      '0',
-      '2',
+    expect(fake.calls.map((c) => c.url.pathname)).toEqual([
+      '/rest/api/3/search/jql',
+      '/rest/api/3/search/jql',
     ]);
-    expect(fake.calls[0]?.url.searchParams.get('jql')).toBe('project = A');
+    expect(
+      fake.calls.map((c) => c.url.searchParams.get('nextPageToken')),
+    ).toEqual([null, 't1']);
+    const [first] = fake.calls;
+    expect(first?.url.searchParams.get('jql')).toBe('project = A');
+    expect(first?.url.searchParams.get('fields')).toBe('*all');
+    expect(first?.url.searchParams.get('maxResults')).toBe('2');
+    expect(first?.url.searchParams.has('startAt')).toBe(false);
   });
 
-  it('stops on an empty page', async () => {
-    const fake = fakeFetch(() => ({ body: { total: 9, issues: [] } }));
+  it.each([
+    ['no nextPageToken', { issues: [issue(1)] }],
+    [
+      'isLast with a token',
+      { issues: [issue(1)], nextPageToken: 't', isLast: true },
+    ],
+  ])('stops after one page on %s', async (_label, page) => {
+    const fake = fakeFetch(() => ({ body: page }));
     const out: unknown[] = [];
-    for await (const issue of searchIssues(connect(fake), 'x')) out.push(issue);
+    for await (const i of searchIssues(connect(fake), 'x')) out.push(i);
+    expect(out).toHaveLength(1);
+    expect(fake.calls).toHaveLength(1);
+  });
+
+  it('stops on an empty page even with a token', async () => {
+    const fake = fakeFetch(() => ({
+      body: { issues: [], nextPageToken: 't', isLast: false },
+    }));
+    const out: unknown[] = [];
+    for await (const i of searchIssues(connect(fake), 'x')) out.push(i);
     expect(out).toEqual([]);
     expect(fake.calls).toHaveLength(1);
   });
