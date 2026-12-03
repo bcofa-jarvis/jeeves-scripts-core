@@ -31,7 +31,7 @@ flowchart TD
   drain -->|"board_*"| board["board/id.json"]
   drain -->|unrecognised| unmatched["_unmatched/ts-event.json"]
 
-  backfill["backfill.ts\n(one-time, manual)"] -->|"REST API /search"| issue
+  backfill["backfill.ts\n(one-time, manual)"] -->|"REST API /search/jql"| issue
 
   refresh["refresh-fields.ts\n(daily runner job)"] -->|"REST API /field"| fields["_fields.json\n(customfield_N → human name)"]
 ```

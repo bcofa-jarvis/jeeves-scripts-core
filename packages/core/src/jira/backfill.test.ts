@@ -20,7 +20,7 @@ const issues = [
   { id: '1', key: 'ACME-1', fields: { summary: 'one' } },
   { id: '2', key: 'ACME-2', fields: { summary: 'two' } },
 ];
-const search = () => fakeFetch(() => ({ body: { total: 2, issues } }));
+const search = () => fakeFetch(() => ({ body: { issues, isLast: true } }));
 
 beforeEach(() => {
   dir = jiraTempDir();
