@@ -77,7 +77,7 @@ export type JobPrerequisite<
 /** A Zod schema for a function-valued declaration field (internal). */
 export const fn = <T>(what: string) =>
   z.custom<T>((v) => typeof v === 'function', {
-    message: `${what} must be a function`,
+    error: `${what} must be a function`,
   });
 
 /** The id and domain rule: lowercase words separated by dashes (internal). */
@@ -117,7 +117,7 @@ export const jobDeclarationSchema = z
     flags: z
       .custom<ArgSpec>(
         (v) => typeof v === 'object' && v !== null && !Array.isArray(v),
-        { message: 'flags must be an object' },
+        { error: 'flags must be an object' },
       )
       .optional(),
     /** Usage text for accepted positional arguments, e.g. `<handle>`; unset = none accepted. */
@@ -134,7 +134,7 @@ export const jobDeclarationSchema = z
           typeof v === 'object' &&
           v !== null &&
           typeof (v as { safeParse?: unknown }).safeParse === 'function',
-        { message: 'configSchema must be a Zod schema' },
+        { error: 'configSchema must be a Zod schema' },
       )
       .optional(),
     /** Checked before `run`; anything but `true` skips the run. */
@@ -149,7 +149,7 @@ export const jobDeclarationSchema = z
     run: fn<JobRun>('run'),
   })
   .refine((d) => d.id.startsWith(`${d.domain}-`), {
-    message: 'runnable id must start with its domain and a dash',
+    error: 'runnable id must start with its domain and a dash',
     path: ['id'],
   });
 

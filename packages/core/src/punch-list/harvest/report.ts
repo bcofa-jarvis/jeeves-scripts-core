@@ -17,7 +17,7 @@ export const sourceSchema = z
   .string()
   .trim()
   .refine((s) => isAbsolutePath(s) || TELEMETRY_REF_RE.test(s), {
-    message: 'a source is an absolute file path or a telemetry reference',
+    error: 'a source is an absolute file path or a telemetry reference',
   });
 
 export const reportItemSchema = z
@@ -34,7 +34,7 @@ export const reportItemSchema = z
     sources: z.array(sourceSchema).min(1),
   })
   .refine((i) => i.kind !== 'requested' || i.requester !== undefined, {
-    message: 'a requested item names its requester',
+    error: 'a requested item names its requester',
     path: ['requester'],
   });
 export type ReportItem = z.infer<typeof reportItemSchema>;

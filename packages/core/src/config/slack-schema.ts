@@ -35,7 +35,7 @@ export const slackChannelConfigSchema = z.strictObject({
   homeDir: z
     .string()
     .min(1)
-    .refine(isAbsolutePath, { message: 'homeDir must be an absolute path' })
+    .refine(isAbsolutePath, { error: 'homeDir must be an absolute path' })
     .optional(),
 });
 

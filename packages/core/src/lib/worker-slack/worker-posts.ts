@@ -41,7 +41,7 @@ const postSchema = z
   })
   .strict()
   .refine((p) => !(p.edit_ts && (Boolean(p.thread_ts) || Boolean(p.pin))), {
-    message: 'edit_ts cannot be combined with thread_ts or pin',
+    error: 'edit_ts cannot be combined with thread_ts or pin',
   });
 
 /** One post the worker wants the job to make (schema is the source). */

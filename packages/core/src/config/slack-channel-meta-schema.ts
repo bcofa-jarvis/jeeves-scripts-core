@@ -64,7 +64,7 @@ export const slackChannelMetaSchema = z.strictObject({
   /** IANA zone of the report date (no default). */
   timezone: z
     .string()
-    .refine(isTimeZone, { message: 'timezone must be an IANA time zone' }),
+    .refine(isTimeZone, { error: 'timezone must be an IANA time zone' }),
   /** jeeves-server machine key (in the server's own `keys`) that resolves the report's insider link. */
   serverKey: z.string().trim().min(1),
   /** Longest description (Slack purpose) the runnable sets. */
@@ -85,7 +85,7 @@ export const slackChannelMetaSchema = z.strictObject({
   pathRoots: z
     .record(z.string(), absolutePathSchema('a pathRoots directory'))
     .refine((roots) => Object.keys(roots).every((k) => /^[^\\/\s]+$/.test(k)), {
-      message: 'a pathRoots key is one path segment',
+      error: 'a pathRoots key is one path segment',
     })
     .default({}),
   /** Directory a back-ticked relative path is resolved against. */
@@ -94,7 +94,7 @@ export const slackChannelMetaSchema = z.strictObject({
   sweepPatterns: z
     .array(
       z.string().min(1).refine(isRegExp, {
-        message: 'sweepPatterns entry is not a valid regular expression',
+        error: 'sweepPatterns entry is not a valid regular expression',
       }),
     )
     .min(1)

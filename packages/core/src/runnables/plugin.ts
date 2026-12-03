@@ -105,7 +105,7 @@ export const pluginDeclarationSchema = z.strictObject({
   jobs: z
     .array(
       z.custom<JobModule>(isJobModule, {
-        message: 'jobs[] entries must come from defineRunnable',
+        error: 'jobs[] entries must come from defineRunnable',
       }),
     )
     .readonly()
@@ -114,7 +114,7 @@ export const pluginDeclarationSchema = z.strictObject({
   overrides: z
     .array(
       z.custom<JobOverride>(isJobOverride, {
-        message: 'overrides[] entries must come from override',
+        error: 'overrides[] entries must come from override',
       }),
     )
     .readonly()
@@ -126,7 +126,7 @@ export const pluginDeclarationSchema = z.strictObject({
         typeof v === 'object' &&
         v !== null &&
         typeof (v as { safeParse?: unknown }).safeParse === 'function',
-      { message: 'configSchema must be a Zod schema' },
+      { error: 'configSchema must be a Zod schema' },
     )
     .optional(),
 });

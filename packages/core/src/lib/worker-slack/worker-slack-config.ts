@@ -20,7 +20,7 @@ export const slackTsSchema = z.string().regex(/^\d+\.\d+$/);
 export const slackTargetSchema = z
   .string()
   .refine((t) => normalizeSlackTarget(t) !== null, {
-    message: 'Invalid Slack target (use a channel/user ID)',
+    error: 'Invalid Slack target (use a channel/user ID)',
   });
 
 /** A Slack read made before dispatch. */

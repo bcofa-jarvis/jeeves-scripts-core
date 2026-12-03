@@ -40,7 +40,7 @@ export const skillReviewSchema = z.strictObject({
   /** IANA zone of the report date (no default). */
   timezone: z
     .string()
-    .refine(isTimeZone, { message: 'timezone must be an IANA time zone' }),
+    .refine(isTimeZone, { error: 'timezone must be an IANA time zone' }),
   /** jeeves-server machine key (in the server's own `keys`) that resolves the report's insider link. */
   serverKey: z.string().trim().min(1),
   /** Report directory; default `slack.channels.<reportChannel>.homeDir`, required for a DM or a channel without one. */

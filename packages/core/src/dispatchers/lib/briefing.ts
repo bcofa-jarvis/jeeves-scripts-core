@@ -53,7 +53,7 @@ export const briefingVarsSchema = z.object({
   delegates: text,
   /** The principal's IANA time zone (the dispatcher's `dateTimeZone` too). */
   timeZone: text.refine(isTimeZone, {
-    message: 'timeZone must be an IANA time zone',
+    error: 'timeZone must be an IANA time zone',
   }),
   /** The delivery (and feedback) channel as the worker sees it, e.g. `#ceo-briefing`. */
   deliveryChannel: text,

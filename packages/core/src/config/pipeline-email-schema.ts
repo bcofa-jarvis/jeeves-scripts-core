@@ -85,7 +85,7 @@ export const respondConfigSchema = z
   })
   .strict()
   .refine((data) => !data.allowedSenders.includes(data.mailbox), {
-    message:
+    error:
       'emailConfig.respond.allowedSenders must not include the mailbox address',
     path: ['allowedSenders'],
   });

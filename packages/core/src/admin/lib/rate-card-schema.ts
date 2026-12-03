@@ -35,7 +35,7 @@ export const rateCardSchema = z.object({
   models: z
     .record(z.string().min(1), modelRatesSchema)
     .refine((models) => Object.keys(models).length > 0, {
-      message: 'rate card has no models',
+      error: 'rate card has no models',
     }),
 });
 

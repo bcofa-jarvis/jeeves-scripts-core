@@ -20,14 +20,14 @@ export const githubSyncFileSchema = z.object({
    * letter, no `..` segment, so nothing outside the repo is ever read.
    */
   source: relativePath('source').refine((s) => pathSegments(s).length > 0, {
-    message: 'source must name a file under the instance repo root',
+    error: 'source must name a file under the instance repo root',
   }),
   /** Path written in each repo (relative to the repo root; no leading `/`). */
   target: z
     .string()
     .min(1)
     .refine((t) => !t.startsWith('/'), {
-      message: 'target must not start with /',
+      error: 'target must not start with /',
     }),
 });
 

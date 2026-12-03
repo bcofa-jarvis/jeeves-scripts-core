@@ -36,7 +36,7 @@ export const pointerSchema = z.strictObject({
     .string()
     .min(1)
     .refine((dir) => isAbsoluteDir(dir), {
-      message: 'must be an absolute directory',
+      error: 'must be an absolute directory',
     }),
 });
 

@@ -22,4 +22,4 @@ export const absolutePathSchema = (what: string) =>
   z
     .string()
     .min(1)
-    .refine(isAbsolutePath, { message: `${what} must be an absolute path` });
+    .refine(isAbsolutePath, { error: `${what} must be an absolute path` });

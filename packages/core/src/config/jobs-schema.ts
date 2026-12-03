@@ -65,7 +65,7 @@ export const jobDeltaSchema = z.object({
   extraDirs: z
     .array(
       z.string().min(1).refine(isAbsolutePath, {
-        message: 'extraDirs entries must be absolute paths',
+        error: 'extraDirs entries must be absolute paths',
       }),
     )
     .optional(),

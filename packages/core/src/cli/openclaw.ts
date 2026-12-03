@@ -17,7 +17,7 @@ import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
 
-import spawn from 'cross-spawn';
+import { spawn } from 'cross-spawn';
 import { z } from 'zod';
 
 /** The OpenClaw CLI binary. */
@@ -48,8 +48,8 @@ export const runCommand: RunCommand = (command, args) =>
     });
     let stdout = '';
     let stderr = '';
-    child.stdout?.on('data', (d: Buffer) => (stdout += d.toString()));
-    child.stderr?.on('data', (d: Buffer) => (stderr += d.toString()));
+    child.stdout.on('data', (d: Buffer) => (stdout += d.toString()));
+    child.stderr.on('data', (d: Buffer) => (stderr += d.toString()));
     child.on('error', reject);
     child.on('close', (code) => {
       resolve({ code: code ?? 1, stdout, stderr });

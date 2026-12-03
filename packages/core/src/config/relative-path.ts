@@ -19,7 +19,7 @@ const isRelative = (p: string): boolean => !/^([\\/]|[A-Za-z]:)/.test(p);
 export const relativePath = (what: string) =>
   z
     .string()
-    .refine(isRelative, { message: `${what} must be a relative path` })
+    .refine(isRelative, { error: `${what} must be a relative path` })
     .refine((p) => !pathSegments(p).includes('..'), {
-      message: `${what} must not contain a .. segment`,
+      error: `${what} must not contain a .. segment`,
     });

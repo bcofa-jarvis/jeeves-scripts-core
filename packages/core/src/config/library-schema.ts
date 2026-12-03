@@ -34,7 +34,7 @@ export const librarySiteLinksSchema = z.object({
     .refine(
       (p) =>
         count(p, LIBRARY_LINK_NAME) === 1 && count(p, LIBRARY_LINK_DIR) === 0,
-      { message: 'pattern must contain exactly one {name} and no {dir}' },
+      { error: 'pattern must contain exactly one {name} and no {dir}' },
     ),
   /** The linked file, with exactly one `{dir}` (e.g. `{dir}/SKILL.md`); `{name}` is the dir's last segment. */
   target: z
@@ -42,7 +42,7 @@ export const librarySiteLinksSchema = z.object({
     .refine(
       (t) =>
         count(t, LIBRARY_LINK_DIR) === 1 && count(t, LIBRARY_LINK_NAME) === 0,
-      { message: 'target must contain exactly one {dir} and no {name}' },
+      { error: 'target must contain exactly one {dir} and no {name}' },
     ),
 });
 
@@ -63,7 +63,7 @@ export const libraryMirrorSchema = z.object({
   ref: z
     .string()
     .min(1)
-    .refine((r) => !r.startsWith('-'), { message: 'ref must not start with -' })
+    .refine((r) => !r.startsWith('-'), { error: 'ref must not start with -' })
     .default('main'),
   /** Subdirectory of the repo to mirror (default `''`, the whole repo). */
   subdir: relativePath('subdir').default(''),
@@ -74,10 +74,10 @@ export const libraryMirrorSchema = z.object({
    */
   dest: relativePath('dest')
     .refine((d) => segments(d).length > 0, {
-      message: 'dest must name a directory under the content dir',
+      error: 'dest must name a directory under the content dir',
     })
     .refine((d) => !segments(d).some((s) => s.toLowerCase() === '.meta'), {
-      message: 'dest must not be under .meta',
+      error: 'dest must not be under .meta',
     }),
   /** rsync filter patterns, source-relative, left out of the mirror (`.git/` always is). */
   exclude: z.array(z.string().min(1)).default([]),

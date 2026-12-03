@@ -57,7 +57,7 @@ const PLACEHOLDER_PATH_RE = /^\{(?:home|npmGlobal)\}(?:[\\/]|$)/;
  */
 const expandablePathSchema = (what: string) =>
   z.string().refine((p) => isAbsolutePath(p) || PLACEHOLDER_PATH_RE.test(p), {
-    message: `${what} must be an absolute path, or start with {home} or {npmGlobal}`,
+    error: `${what} must be an absolute path, or start with {home} or {npmGlobal}`,
   });
 
 /** The `punchList` block. */
@@ -67,7 +67,7 @@ export const punchListSchema = z.object({
   /** The day rolls over in this IANA zone (day boundaries only, not when the runner fires). */
   timeZone: z
     .string()
-    .refine(isTimeZone, { message: 'timeZone must be an IANA time zone' }),
+    .refine(isTimeZone, { error: 'timeZone must be an IANA time zone' }),
   /** Days a finished entry stays before it is left off the next day's file (default 30). */
   retentionDays: z.number().int().positive().default(30),
   /** Where both runnables post. */
